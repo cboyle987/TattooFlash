@@ -187,7 +187,9 @@ dc exec -T postgres psql -U tattooflash_user -d tattooflash \
   -c 'TABLE "__EFMigrationsHistory";'
 ```
 
-For shared proxy logs:
+For logs from the shared Caddy proxy managed by
+[`vps-infrastructure`](https://github.com/cboyle987/vps-infrastructure),
+use its installed Compose file on the VPS:
 
 ```bash
 sudo docker compose --project-name tattooflash-proxy \

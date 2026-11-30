@@ -1,19 +1,21 @@
 # Shared VPS setup
 
 Staging and production run as separate Docker Compose projects on a Linux x64
-VPS, behind one Caddy reverse proxy. This guide covers infrastructure and protected
-configuration. For routine releases, manual deployment, and recovery, see
+VPS, behind the shared Caddy reverse proxy managed by
+[`vps-infrastructure`](https://github.com/cboyle987/vps-infrastructure).
+This guide covers TattooFlash provisioning and protected configuration.
+For routine releases, manual deployment, and recovery, see
 [Deployment](deployment.md).
 
 ## Layout
 
 | Project | Configuration | Purpose |
 | --- | --- | --- |
-| `tattooflash-proxy` | [docker-compose.proxy.yml](../docker-compose.proxy.yml), [Caddyfile.server](../Caddyfile.server) | Shared HTTPS entry point |
+| `tattooflash-proxy` | [`vps-infrastructure`](https://github.com/cboyle987/vps-infrastructure) | Shared HTTPS entry point |
 | `tattooflash-staging` | [docker-compose.deployment.yml](../docker-compose.deployment.yml), `staging.env` | Staging app and PostgreSQL |
 | `tattooflash-production` | Same deployment Compose file, `production.env` | Production app and PostgreSQL |
 
-Caddy joins both proxy networks. Each app joins its environment's proxy network
+Caddy joins both TattooFlash proxy networks. Each app joins its environment's proxy network
 and its own database network. Only Caddy publishes host ports, 80 and 443; app and
 database ports are private. PostgreSQL data, Caddy state, and application data
 protection keys use named volumes.
@@ -65,17 +67,13 @@ built-in `GITHUB_TOKEN`. Keep tokens outside the repository and build context.
 
 ### Install reviewed configuration
 
-Transfer `docker-compose.proxy.yml`, `Caddyfile.server`,
-`docker-compose.deployment.yml`, and `scripts/Deploy.sh` from the reviewed revision
+Transfer `docker-compose.deployment.yml` and `scripts/Deploy.sh` from the reviewed revision
 to `/home/deploy/tattooflash/config/` using the personal administrative SSH key.
 Create that staging directory as `deploy` if needed. On the VPS, install:
 
 ```bash
 sudo install -d -o root -g root -m 755 \
-  /etc/tattooflash/proxy /etc/tattooflash/staging /etc/tattooflash/production
-sudo install -o root -g root -m 644 \
-  /home/deploy/tattooflash/config/docker-compose.proxy.yml \
-  /home/deploy/tattooflash/config/Caddyfile.server /etc/tattooflash/proxy/
+  /etc/tattooflash/staging /etc/tattooflash/production
 sudo install -o root -g root -m 644 \
   /home/deploy/tattooflash/config/docker-compose.deployment.yml /etc/tattooflash/staging/
 sudo install -o root -g root -m 644 \
@@ -85,8 +83,9 @@ sudo install -o root -g root -m 755 \
 ```
 
 The source for the installed executable is [scripts/Deploy.sh](../scripts/Deploy.sh).
-Use LF line endings. Workflows do not update this script or the protected Compose
-and Caddy files; reviewed changes require administrative installation.
+Use LF line endings. Install reviewed changes to this script and the TattooFlash
+Compose file administratively. Deploy shared Caddy routing changes through the
+infrastructure repository's **Validate and deploy Caddy** workflow.
 
 ### Environment files
 
@@ -134,18 +133,13 @@ The script validates the environment and stable version arguments. This account
 can deploy executable code to both environments: separate SSH keys on the same
 account do not isolate staging from production access.
 
-### Start infrastructure
+### Start the application dependencies
 
-Start the shared proxy first so the external app proxy networks exist:
-
-```bash
-sudo docker compose --project-name tattooflash-proxy \
-  --project-directory /etc/tattooflash/proxy \
-  -f /etc/tattooflash/proxy/docker-compose.proxy.yml config --quiet
-sudo docker compose --project-name tattooflash-proxy \
-  --project-directory /etc/tattooflash/proxy \
-  -f /etc/tattooflash/proxy/docker-compose.proxy.yml up -d
-```
+Provision and start the shared proxy from
+[`vps-infrastructure`](https://github.com/cboyle987/vps-infrastructure) first.
+Its Compose project creates `tattooflash-staging-proxy` and
+`tattooflash-production-proxy`, which the TattooFlash stacks use as external
+networks.
 
 Define the environment-specific `dc` helper in
 [Deployment diagnostics](deployment.md#diagnostics), choosing an existing image

@@ -116,8 +116,8 @@ and access to PostgreSQL. Use .NET user secrets or environment variables for cre
 
 - `README.md`: project overview, implemented features, architecture, and direct
   .NET development setup.
-- `docs/shared-vps-compose.md`: shared-VPS Compose layout, infrastructure
-  provisioning, protected configuration, and backup locations.
+- `docs/shared-vps-compose.md`: TattooFlash VPS provisioning, shared proxy
+  dependencies, protected configuration, and backup locations.
 - `docs/container-development.md`: current container development setup and usage of
   `scripts/Trust-CaddyLocalCertificate.ps1` for Windows certificate trust.
 - `docs/deployment.md`: version-tag CI/CD, GitHub environments and SSH,
