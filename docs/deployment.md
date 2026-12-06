@@ -192,9 +192,7 @@ For logs from the shared Caddy proxy managed by
 use its installed Compose file on the VPS:
 
 ```bash
-sudo docker compose --project-name tattooflash-proxy \
-  --project-directory /etc/tattooflash/proxy \
-  -f /etc/tattooflash/proxy/docker-compose.proxy.yml logs --tail 100 caddy
+sudo docker compose -f /etc/vps-proxy/docker-compose.proxy.yml logs --tail 100 caddy
 ```
 
 Use `dc config --quiet` to validate configuration without printing resolved secrets.

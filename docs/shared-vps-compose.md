@@ -11,7 +11,7 @@ For routine releases, manual deployment, and recovery, see
 
 | Project | Configuration | Purpose |
 | --- | --- | --- |
-| `tattooflash-proxy` | [`vps-infrastructure`](https://github.com/cboyle987/vps-infrastructure) | Shared HTTPS entry point |
+| `vps-proxy` | [`vps-infrastructure`](https://github.com/cboyle987/vps-infrastructure) | Shared HTTPS entry point |
 | `tattooflash-staging` | [docker-compose.deployment.yml](../docker-compose.deployment.yml), `staging.env` | Staging app and PostgreSQL |
 | `tattooflash-production` | Same deployment Compose file, `production.env` | Production app and PostgreSQL |
 
@@ -137,8 +137,8 @@ account do not isolate staging from production access.
 
 Provision and start the shared proxy from
 [`vps-infrastructure`](https://github.com/cboyle987/vps-infrastructure) first.
-Its Compose project creates `tattooflash-staging-proxy` and
-`tattooflash-production-proxy`, which the TattooFlash stacks use as external
+Its Compose project creates `tattoo-flash-staging` and
+`tattoo-flash-production`, which the TattooFlash stacks use as external
 networks.
 
 Define the environment-specific `dc` helper in

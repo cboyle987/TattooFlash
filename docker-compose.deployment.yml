@@ -47,7 +47,7 @@ services:
 networks:
   proxy:
     external: true
-    name: "tattooflash-${DEPLOYMENT_ENVIRONMENT:?Set staging or production}-proxy"
+    name: "tattoo-flash-${DEPLOYMENT_ENVIRONMENT:?Set staging or production}"
   database:
 
 volumes:
